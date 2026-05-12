@@ -1,6 +1,7 @@
 package com.hello.expensetracker.ui.screens
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -13,6 +14,8 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
@@ -20,6 +23,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.android.billingclient.api.ProductDetails
+import com.hello.expensetracker.ui.components.themedGlassCard
+import com.hello.expensetracker.ui.components.themedGlassEffect
+import com.hello.expensetracker.ui.theme.LocalGlassColors
 
 data class FeatureRow(
     val name: String,
@@ -73,7 +79,7 @@ fun UpgradeBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
         shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
-        containerColor = MaterialTheme.colorScheme.surface
+        containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.85f)
     ) {
         Column(
             modifier = Modifier
@@ -81,13 +87,23 @@ fun UpgradeBottomSheet(
                 .verticalScroll(rememberScrollState())
                 .padding(bottom = 32.dp)
         ) {
-            // Header
+            // Header with glass gold gradient
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .clip(RoundedCornerShape(bottomStart = 24.dp, bottomEnd = 24.dp))
                     .background(
                         Brush.horizontalGradient(
-                            listOf(Color(0xFFFFD700), Color(0xFFFFA500))
+                            listOf(
+                                Color(0xFFFFD700).copy(alpha = 0.85f),
+                                Color(0xFFFFA500).copy(alpha = 0.75f)
+                            )
+                        )
+                    )
+                    .border(
+                        1.dp,
+                        Brush.linearGradient(
+                            listOf(Color.White.copy(alpha = 0.40f), Color.White.copy(alpha = 0.10f))
                         ),
                         RoundedCornerShape(bottomStart = 24.dp, bottomEnd = 24.dp)
                     )
@@ -104,20 +120,23 @@ fun UpgradeBottomSheet(
 
             Spacer(Modifier.height(16.dp))
 
-            // Feature comparison table
+            // Feature comparison table with glass background
             Column(modifier = Modifier.padding(horizontal = 16.dp)) {
                 // Table header
-                Row(
+                Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(12.dp))
-                        .padding(12.dp),
-                    verticalAlignment = Alignment.CenterVertically
+                        .themedGlassCard(RoundedCornerShape(12.dp))
                 ) {
-                    Text("Feature", modifier = Modifier.weight(1.4f), fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                    Text("Free", modifier = Modifier.weight(0.6f), fontWeight = FontWeight.Bold, fontSize = 12.sp, textAlign = TextAlign.Center)
-                    Text("PRO", modifier = Modifier.weight(0.6f), fontWeight = FontWeight.Bold, fontSize = 12.sp, textAlign = TextAlign.Center, color = Color(0xFF1A73E8))
-                    Text("VIP", modifier = Modifier.weight(0.6f), fontWeight = FontWeight.Bold, fontSize = 12.sp, textAlign = TextAlign.Center, color = Color(0xFFFFD700))
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(12.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text("Feature", modifier = Modifier.weight(1.4f), fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                        Text("Free", modifier = Modifier.weight(0.6f), fontWeight = FontWeight.Bold, fontSize = 12.sp, textAlign = TextAlign.Center)
+                        Text("PRO", modifier = Modifier.weight(0.6f), fontWeight = FontWeight.Bold, fontSize = 12.sp, textAlign = TextAlign.Center, color = Color(0xFF1A73E8))
+                        Text("VIP", modifier = Modifier.weight(0.6f), fontWeight = FontWeight.Bold, fontSize = 12.sp, textAlign = TextAlign.Center, color = Color(0xFFFFD700))
+                    }
                 }
 
                 Spacer(Modifier.height(4.dp))
@@ -135,13 +154,13 @@ fun UpgradeBottomSheet(
                         FeatureCheck(feature.pro, Modifier.weight(0.6f))
                         FeatureCheck(feature.vip, Modifier.weight(0.6f))
                     }
-                    HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant)
+                    HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
                 }
             }
 
             Spacer(Modifier.height(24.dp))
 
-            // Purchase buttons
+            // Purchase buttons with glass styling
             Column(modifier = Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 if (products.isEmpty()) {
                     Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
@@ -169,7 +188,9 @@ fun UpgradeBottomSheet(
                             onClick = { onPurchase(proProduct) },
                             modifier = Modifier.fillMaxWidth().height(52.dp),
                             shape = RoundedCornerShape(16.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF1A73E8))
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = Color(0xFF1A73E8).copy(alpha = 0.85f)
+                            )
                         ) {
                             Text("Upgrade to PRO - ${proProduct.oneTimePurchaseOfferDetails?.formattedPrice}", fontWeight = FontWeight.Bold, fontSize = 16.sp)
                         }
@@ -181,7 +202,7 @@ fun UpgradeBottomSheet(
                             modifier = Modifier.fillMaxWidth().height(52.dp),
                             shape = RoundedCornerShape(16.dp),
                             colors = ButtonDefaults.buttonColors(
-                                containerColor = Color(0xFFFFD700),
+                                containerColor = Color(0xFFFFD700).copy(alpha = 0.85f),
                                 contentColor = Color.Black
                             )
                         ) {

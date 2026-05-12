@@ -170,13 +170,13 @@ class ExpenseViewModel(application: Application) : AndroidViewModel(application)
     }
 
     // --- Expense CRUD ---
-    fun addExpense(amount: Double, category: String, note: String, date: String) {
+    fun addExpense(amount: Double, category: String, note: String, date: String, receiptImagePath: String? = null) {
         if (!_isPro.value && totalCount.value >= FREE_LIMIT) {
             _showUpgradePrompt.value = true
             return
         }
         viewModelScope.launch {
-            dao.insert(Expense(amount = amount, category = category, note = note, date = date))
+            dao.insert(Expense(amount = amount, category = category, note = note, date = date, receiptImagePath = receiptImagePath))
         }
     }
 

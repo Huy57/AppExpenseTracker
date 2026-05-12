@@ -5,11 +5,33 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import com.hello.expensetracker.ui.components.GlassColorSet
 
 enum class AppTheme {
     BLUE, GREEN, PURPLE
 }
+
+// Glass color sets - tuned for visible glass-on-gradient effect
+private val LightGlassColors = GlassColorSet(
+    glassStart = Color.White.copy(alpha = 0.45f),
+    glassEnd = Color.White.copy(alpha = 0.15f),
+    borderHighlight = Color.White.copy(alpha = 0.75f),
+    borderShadow = Color.White.copy(alpha = 0.20f),
+    shadow = Color.Black.copy(alpha = 0.08f)
+)
+
+private val DarkGlassColors = GlassColorSet(
+    glassStart = Color.White.copy(alpha = 0.12f),
+    glassEnd = Color.White.copy(alpha = 0.05f),
+    borderHighlight = Color.White.copy(alpha = 0.30f),
+    borderShadow = Color.White.copy(alpha = 0.08f),
+    shadow = Color.Black.copy(alpha = 0.30f)
+)
+
+val LocalGlassColors = staticCompositionLocalOf { LightGlassColors }
 
 private val BlueLightColors = lightColorScheme(
     primary = BluePrimary,
@@ -74,9 +96,13 @@ fun MyApplicationTheme(
         AppTheme.PURPLE -> if (darkTheme) PurpleDarkColors else PurpleLightColors
     }
 
-    MaterialTheme(
-        colorScheme = colorScheme,
-        typography = Typography,
-        content = content
-    )
+    val glassColors = if (darkTheme) DarkGlassColors else LightGlassColors
+
+    CompositionLocalProvider(LocalGlassColors provides glassColors) {
+        MaterialTheme(
+            colorScheme = colorScheme,
+            typography = Typography,
+            content = content
+        )
+    }
 }

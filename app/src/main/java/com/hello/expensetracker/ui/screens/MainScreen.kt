@@ -26,7 +26,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -35,7 +40,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.hello.expensetracker.data.*
-import com.hello.expensetracker.ui.theme.AppTheme
+import com.hello.expensetracker.ui.components.themedGlassCard
+import com.hello.expensetracker.ui.components.themedGlassEffect
+import com.hello.expensetracker.ui.components.themedGlassPill
+import com.hello.expensetracker.ui.theme.*
 import com.hello.expensetracker.util.BackupManager
 import com.hello.expensetracker.util.PdfExportUtil
 import com.hello.expensetracker.viewmodel.ExpenseViewModel
@@ -45,6 +53,8 @@ import kotlinx.coroutines.withContext
 import java.text.NumberFormat
 import java.time.LocalDate
 import java.util.Locale
+
+private enum class Screen { HOME, SCANNER }
 
 private data class CategoryInfo(val color: Color, val icon: ImageVector)
 
@@ -75,6 +85,8 @@ fun MainScreen(viewModel: ExpenseViewModel = viewModel()) {
     val showUpgradePrompt by viewModel.showUpgradePrompt.collectAsState()
     val dateFilter by viewModel.dateFilter.collectAsState()
     val recurringExpenses by viewModel.recurringExpenses.collectAsState()
+
+    var currentScreen by remember { mutableStateOf(Screen.HOME) }
 
     var showAddDialog by remember { mutableStateOf(false) }
     var initialCategory by remember { mutableStateOf("Food") }
@@ -163,88 +175,203 @@ fun MainScreen(viewModel: ExpenseViewModel = viewModel()) {
         }
     }
 
+    val isDark = MaterialTheme.colorScheme.background == DarkBackground
+    val bgGradient = if (isDark) {
+        Brush.linearGradient(listOf(GlassBackgroundDark1, GlassBackgroundDark2, GlassBackgroundDark3, GlassBackgroundDark4), start = Offset(0f, 0f), end = Offset(Float.POSITIVE_INFINITY, Float.POSITIVE_INFINITY))
+    } else {
+        Brush.linearGradient(listOf(GlassBackgroundLight1, GlassBackgroundLight2, GlassBackgroundLight3, GlassBackgroundLight4), start = Offset(0f, 0f), end = Offset(Float.POSITIVE_INFINITY, Float.POSITIVE_INFINITY))
+    }
+
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = {
-                    if (!isSearchExpanded) Text("Expense Tracker", fontWeight = FontWeight.ExtraBold)
-                    else TextField(value = searchQuery, onValueChange = { viewModel.setSearchQuery(it) }, placeholder = { Text("Search...") }, modifier = Modifier.fillMaxWidth(), colors = TextFieldDefaults.colors(focusedContainerColor = Color.Transparent, unfocusedContainerColor = Color.Transparent, focusedIndicatorColor = Color.Transparent, unfocusedIndicatorColor = Color.Transparent), trailingIcon = { IconButton(onClick = { viewModel.setSearchQuery(""); isSearchExpanded = false }) { Icon(Icons.Default.Close, null) } })
-                },
-                actions = {
-                    if (!isSearchExpanded) {
-                        IconButton(onClick = { isSearchExpanded = true }) { Icon(Icons.Default.Search, "Search") }
-                        IconButton(onClick = { showSettingsDialog = true }) { Icon(Icons.Default.Settings, "Settings") }
-                        Surface(
-                            shape = RoundedCornerShape(12.dp),
-                            color = when {
-                                isVip -> Color(0xFFFFD700)
-                                isPro -> Color(0xFF1A73E8)
-                                else -> MaterialTheme.colorScheme.surfaceVariant
-                            },
-                            modifier = Modifier.clickable { showUpgradeSheet = true }
-                        ) {
-                            Text(
-                                text = when {
-                                    isVip -> "VIP"
-                                    isPro -> "PRO"
-                                    else -> "FREE"
-                                },
-                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                                fontSize = 10.sp, fontWeight = FontWeight.Bold,
-                                color = if (isVip || isPro) Color.White else MaterialTheme.colorScheme.onSurfaceVariant
-                            )
+            if (currentScreen == Screen.HOME) {
+                TopAppBar(
+                    title = {
+                        if (!isSearchExpanded) Text("Expense Tracker", fontWeight = FontWeight.ExtraBold)
+                        else TextField(value = searchQuery, onValueChange = { viewModel.setSearchQuery(it) }, placeholder = { Text("Search...") }, modifier = Modifier.fillMaxWidth(), colors = TextFieldDefaults.colors(focusedContainerColor = Color.Transparent, unfocusedContainerColor = Color.Transparent, focusedIndicatorColor = Color.Transparent, unfocusedIndicatorColor = Color.Transparent), trailingIcon = { IconButton(onClick = { viewModel.setSearchQuery(""); isSearchExpanded = false }) { Icon(Icons.Default.Close, null) } })
+                    },
+                    actions = {
+                        if (!isSearchExpanded) {
+                            IconButton(onClick = { isSearchExpanded = true }) { Icon(Icons.Default.Search, "Search") }
+                            IconButton(onClick = { showSettingsDialog = true }) { Icon(Icons.Default.Settings, "Settings") }
+                            Box(
+                                modifier = Modifier
+                                    .clickable { showUpgradeSheet = true }
+                                    .clip(RoundedCornerShape(12.dp))
+                                    .background(
+                                        when {
+                                            isVip -> Color(0xFFFFD700).copy(alpha = 0.80f)
+                                            isPro -> Color(0xFF1A73E8).copy(alpha = 0.80f)
+                                            else -> MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.60f)
+                                        }
+                                    )
+                                    .border(0.5.dp, Color.White.copy(alpha = 0.30f), RoundedCornerShape(12.dp))
+                            ) {
+                                Text(
+                                    text = when {
+                                        isVip -> "VIP"
+                                        isPro -> "PRO"
+                                        else -> "FREE"
+                                    },
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                                    fontSize = 10.sp, fontWeight = FontWeight.Bold,
+                                    color = if (isVip || isPro) Color.White else MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                            Spacer(Modifier.width(8.dp))
                         }
-                        Spacer(Modifier.width(8.dp))
+                    },
+                    colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent)
+                )
+            }
+        },
+        bottomBar = {
+            if (currentScreen == Screen.HOME) {
+                val glassStart = if (isDark) 0.10f else 0.45f
+                val glassEnd = if (isDark) 0.05f else 0.20f
+                val borderAlpha = if (isDark) 0.15f else 0.40f
+
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .navigationBarsPadding()
+                        .height(60.dp)
+                ) {
+                    // Custom shaped bar: thin sides + smooth round dome center
+                    Canvas(modifier = Modifier.fillMaxSize()) {
+                        val w = size.width
+                        val h = size.height
+                        val barH = 32.dp.toPx()
+                        val r = 16.dp.toPx()
+                        val barTop = h - barH
+                        val cx = w / 2
+                        val domeRadius = 38.dp.toPx()
+
+                        val shape = Path().apply {
+                            moveTo(0f, h)
+                            lineTo(0f, barTop + r)
+                            quadraticTo(0f, barTop, r, barTop)
+                            lineTo(cx - domeRadius, barTop)
+                            arcTo(
+                                rect = Rect(
+                                    left = cx - domeRadius,
+                                    top = barTop - domeRadius,
+                                    right = cx + domeRadius,
+                                    bottom = barTop + domeRadius
+                                ),
+                                startAngleDegrees = 180f,
+                                sweepAngleDegrees = -180f,
+                                forceMoveTo = false
+                            )
+                            lineTo(w - r, barTop)
+                            quadraticTo(w, barTop, w, barTop + r)
+                            lineTo(w, h)
+                            close()
+                        }
+
+                        drawPath(
+                            shape,
+                            Brush.linearGradient(
+                                listOf(
+                                    Color.White.copy(alpha = glassStart),
+                                    Color.White.copy(alpha = glassEnd)
+                                )
+                            )
+                        )
+                        drawPath(
+                            shape,
+                            Color.White.copy(alpha = borderAlpha),
+                            style = Stroke(width = 0.5.dp.toPx())
+                        )
                     }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surface)
-            )
+
+                    // Scan icon inside the dome
+                    Box(
+                        modifier = Modifier
+                            .align(Alignment.TopCenter)
+                            .padding(top = 5.dp)
+                            .size(48.dp)
+                            .clip(CircleShape)
+                            .background(
+                                Brush.linearGradient(
+                                    listOf(
+                                        MaterialTheme.colorScheme.primary.copy(alpha = 0.90f),
+                                        MaterialTheme.colorScheme.primary.copy(alpha = 0.70f)
+                                    )
+                                )
+                            )
+                            .border(0.5.dp, Color.White.copy(alpha = 0.30f), CircleShape)
+                            .clickable { currentScreen = Screen.SCANNER },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            Icons.Default.CameraAlt,
+                            contentDescription = "Scan Receipt",
+                            tint = Color.White,
+                            modifier = Modifier.size(24.dp)
+                        )
+                    }
+                }
+            }
         },
         floatingActionButton = {
-            FloatingActionButton(onClick = { initialCategory = "Food"; showAddDialog = true }, containerColor = MaterialTheme.colorScheme.primary, shape = CircleShape) {
-                Icon(Icons.Default.Add, "Add", tint = MaterialTheme.colorScheme.onPrimary)
+            if (currentScreen == Screen.HOME) {
+                FloatingActionButton(
+                    onClick = { initialCategory = "Food"; showAddDialog = true },
+                    containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.80f),
+                    shape = CircleShape
+                ) {
+                    Icon(Icons.Default.Add, "Add", tint = Color.White)
+                }
             }
         }
     ) { padding ->
-        Box(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).padding(padding)) {
-            val groupedExpenses = remember(expenses) { expenses.groupBy { it.date } }
-            LazyColumn(modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp), contentPadding = PaddingValues(top = 16.dp, bottom = 100.dp)) {
-                item { SummaryCard(totalAmount, totalBudget, isPro, totalCount) }
-                item { QuickAddSection { initialCategory = it; showAddDialog = true } }
-                if (!isPro) {
-                    item {
-                        val proProduct = billingProducts.find { it.productId == "pro_version" }
-                        val price = proProduct?.oneTimePurchaseOfferDetails?.formattedPrice ?: "$1.99"
-                        UpgradeCard(price = price) { showUpgradeSheet = true }
-                    }
-                }
-                if (isPro) item { ChartSection(selectedChartType, { selectedChartType = it }, categorySummary, dailyStats, monthlyStats, expenses) }
-                if (isPro) item { DateFilterChips(dateFilter) { viewModel.setDateFilter(it) } }
-                item {
-                    Row(modifier = Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                        Text("Recent Transactions", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                        if (isPro && expenses.isNotEmpty()) {
-                            Row {
-                                TextButton(onClick = { csvLauncher.launch("expenses.csv") }) { Text("CSV", fontSize = 12.sp) }
-                                if (isVip) TextButton(onClick = {
-                                    try { pdfLauncher.launch("expenses.pdf") }
-                                    catch (e: Exception) { android.widget.Toast.makeText(context, "Lỗi: ${e.message}", android.widget.Toast.LENGTH_LONG).show() }
-                                }) { Text("PDF", fontSize = 12.sp) }
+        Box(modifier = Modifier.fillMaxSize().background(bgGradient).padding(padding)) {
+            when (currentScreen) {
+                Screen.HOME -> {
+                    val groupedExpenses = remember(expenses) { expenses.groupBy { it.date } }
+                    LazyColumn(modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp), contentPadding = PaddingValues(top = 16.dp, bottom = 16.dp)) {
+                        item { SummaryCard(totalAmount, totalBudget, isPro, totalCount) }
+                        item { QuickAddSection { initialCategory = it; showAddDialog = true } }
+                        if (!isPro) {
+                            item {
+                                val proProduct = billingProducts.find { it.productId == "pro_version" }
+                                val price = proProduct?.oneTimePurchaseOfferDetails?.formattedPrice ?: "$1.99"
+                                UpgradeCard(price = price) { showUpgradeSheet = true }
+                            }
+                        }
+                        if (isPro) item { ChartSection(selectedChartType, { selectedChartType = it }, categorySummary, dailyStats, monthlyStats, expenses) }
+                        if (isPro) item { DateFilterChips(dateFilter) { viewModel.setDateFilter(it) } }
+                        item {
+                            Row(modifier = Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                                Text("Recent Transactions", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                                if (isPro && expenses.isNotEmpty()) {
+                                    Row {
+                                        TextButton(onClick = { csvLauncher.launch("expenses.csv") }) { Text("CSV", fontSize = 12.sp) }
+                                        if (isVip) TextButton(onClick = {
+                                            try { pdfLauncher.launch("expenses.pdf") }
+                                            catch (e: Exception) { android.widget.Toast.makeText(context, "Lỗi: ${e.message}", android.widget.Toast.LENGTH_LONG).show() }
+                                        }) { Text("PDF", fontSize = 12.sp) }
+                                    }
+                                }
+                            }
+                        }
+                        if (expenses.isEmpty()) {
+                            item { Box(Modifier.fillMaxWidth().padding(40.dp), contentAlignment = Alignment.Center) { Text("No transactions yet", color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.5f)) } }
+                        } else {
+                            groupedExpenses.forEach { (date, dailyExpenses) ->
+                                item { DateHeader(date, dailyExpenses.sumOf { it.amount }) }
+                                items(dailyExpenses) { expense ->
+                                    TransactionItem(expense, { showDeleteConfirm = expense.id }, {
+                                        if (isPro) editingExpense = expense else showUpgradeSheet = true
+                                    })
+                                }
                             }
                         }
                     }
                 }
-                if (expenses.isEmpty()) {
-                    item { Box(Modifier.fillMaxWidth().padding(40.dp), contentAlignment = Alignment.Center) { Text("No transactions yet", color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.5f)) } }
-                } else {
-                    groupedExpenses.forEach { (date, dailyExpenses) ->
-                        item { DateHeader(date, dailyExpenses.sumOf { it.amount }) }
-                        items(dailyExpenses) { expense ->
-                            TransactionItem(expense, { showDeleteConfirm = expense.id }, {
-                                if (isPro) editingExpense = expense else showUpgradeSheet = true
-                            })
-                        }
-                    }
+                Screen.SCANNER -> {
+                    ScannerScreen(viewModel = viewModel, onBack = { currentScreen = Screen.HOME })
                 }
             }
         }
@@ -297,7 +424,7 @@ private fun SummaryCard(totalAmount: Double, totalBudget: Double, isPro: Boolean
         isPro && progress >= 0.8f -> Color(0xFFFFA500)
         else -> MaterialTheme.colorScheme.primary
     }
-    Card(shape = RoundedCornerShape(24.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface), elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)) {
+    Box(modifier = Modifier.fillMaxWidth().themedGlassEffect()) {
         Column(modifier = Modifier.padding(24.dp)) {
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 Text("Total Spend", fontSize = 14.sp, color = MaterialTheme.colorScheme.primary)
@@ -316,11 +443,11 @@ private fun SummaryCard(totalAmount: Double, totalBudget: Double, isPro: Boolean
 
 @Composable
 private fun QuickAddSection(onCategoryClick: (String) -> Unit) {
-    Card(shape = RoundedCornerShape(24.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface), elevation = CardDefaults.cardElevation(defaultElevation = 2.dp), modifier = Modifier.fillMaxWidth()) {
+    Box(modifier = Modifier.fillMaxWidth().themedGlassEffect()) {
         Row(modifier = Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.SpaceBetween) {
             categoryMap.forEach { (name, info) ->
                 Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.clickable { onCategoryClick(name) }) {
-                    Box(modifier = Modifier.size(44.dp).clip(CircleShape).background(info.color.copy(alpha = 0.1f)), contentAlignment = Alignment.Center) {
+                    Box(modifier = Modifier.size(44.dp).clip(CircleShape).background(info.color.copy(alpha = 0.15f)), contentAlignment = Alignment.Center) {
                         Icon(info.icon, null, tint = info.color, modifier = Modifier.size(20.dp))
                     }
                     Text(name, fontSize = 10.sp)
@@ -332,11 +459,32 @@ private fun QuickAddSection(onCategoryClick: (String) -> Unit) {
 
 @Composable
 private fun UpgradeCard(price: String, onUpgrade: () -> Unit) {
-    Card(shape = RoundedCornerShape(24.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primary), modifier = Modifier.fillMaxWidth()) {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(24.dp))
+            .background(
+                Brush.linearGradient(
+                    listOf(
+                        MaterialTheme.colorScheme.primary.copy(alpha = 0.85f),
+                        MaterialTheme.colorScheme.primary.copy(alpha = 0.60f)
+                    ),
+                    start = Offset(0f, 0f),
+                    end = Offset(Float.POSITIVE_INFINITY, Float.POSITIVE_INFINITY)
+                )
+            )
+            .border(
+                1.dp,
+                Brush.linearGradient(
+                    listOf(Color.White.copy(alpha = 0.35f), Color.White.copy(alpha = 0.10f))
+                ),
+                RoundedCornerShape(24.dp)
+            )
+    ) {
         Column(modifier = Modifier.padding(24.dp)) {
-            Text("Unlock Premium Features", color = MaterialTheme.colorScheme.onPrimary, fontWeight = FontWeight.Bold, fontSize = 18.sp)
-            Text("Get more features and support development.", color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.8f), fontSize = 13.sp)
-            Button(onClick = onUpgrade, colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.onPrimary, contentColor = MaterialTheme.colorScheme.primary), modifier = Modifier.padding(top = 16.dp)) { Text("Upgrade Options") }
+            Text("Unlock Premium Features", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+            Text("Get more features and support development.", color = Color.White.copy(alpha = 0.85f), fontSize = 13.sp)
+            Button(onClick = onUpgrade, colors = ButtonDefaults.buttonColors(containerColor = Color.White.copy(alpha = 0.25f), contentColor = Color.White), modifier = Modifier.padding(top = 16.dp)) { Text("Upgrade Options") }
         }
     }
 }
@@ -353,7 +501,7 @@ private fun DateFilterChips(selected: String, onSelect: (String) -> Unit) {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun ChartSection(selectedType: String, onTypeChange: (String) -> Unit, summary: List<CategorySummary>, daily: List<DailyStat>, monthly: List<MonthlyStat>, allExpenses: List<Expense>) {
-    Card(shape = RoundedCornerShape(24.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+    Box(modifier = Modifier.fillMaxWidth().themedGlassEffect()) {
         Column(modifier = Modifier.padding(24.dp)) {
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 FilterChip(selected = selectedType == "category", onClick = { onTypeChange("category") }, label = { Text("Category") })
@@ -442,9 +590,9 @@ private fun DateHeader(date: String, total: Double) {
 @Composable
 private fun TransactionItem(expense: Expense, onDelete: () -> Unit, onEdit: () -> Unit) {
     val info = categoryMap[expense.category] ?: CategoryInfo(Color.Gray, Icons.Default.Info)
-    Card(shape = RoundedCornerShape(16.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface), modifier = Modifier.fillMaxWidth().clickable { onEdit() }) {
+    Box(modifier = Modifier.fillMaxWidth().clickable { onEdit() }.themedGlassCard()) {
         Row(modifier = Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(modifier = Modifier.size(40.dp).clip(CircleShape).background(info.color.copy(alpha = 0.1f)), contentAlignment = Alignment.Center) { Icon(info.icon, null, tint = info.color, modifier = Modifier.size(20.dp)) }
+            Box(modifier = Modifier.size(40.dp).clip(CircleShape).background(info.color.copy(alpha = 0.15f)), contentAlignment = Alignment.Center) { Icon(info.icon, null, tint = info.color, modifier = Modifier.size(20.dp)) }
             Spacer(Modifier.width(16.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(expense.category, fontWeight = FontWeight.Bold)

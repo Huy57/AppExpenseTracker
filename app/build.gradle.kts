@@ -12,8 +12,8 @@ android {
         applicationId = "com.hello.expensetracker"
         minSdk = 26
         targetSdk = 35
-        versionCode = 12
-        versionName = "12"
+        versionCode = 13
+        versionName = "13"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -69,6 +69,11 @@ dependencies {
     implementation(libs.workmanager.runtime)
     implementation(libs.biometric)
     implementation(libs.androidx.appcompat)
+    implementation(libs.camerax.core)
+    implementation(libs.camerax.camera2)
+    implementation(libs.camerax.lifecycle)
+    implementation(libs.camerax.view)
+    implementation(libs.mlkit.text.recognition)
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)

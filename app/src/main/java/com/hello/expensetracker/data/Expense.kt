@@ -10,7 +10,8 @@ data class Expense(
     val category: String,
     val note: String = "",
     val date: String,
-    val createdAt: Long = System.currentTimeMillis()
+    val createdAt: Long = System.currentTimeMillis(),
+    val receiptImagePath: String? = null
 )
 
 data class CategorySummary(
