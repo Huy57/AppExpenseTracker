@@ -1,0 +1,280 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background: #f5f5f5;
+  color: #333;
+  line-height: 1.6;
+}
+
+.container {
+  max-width: 700px;
+  margin: 0 auto;
+  padding: 16px;
+}
+
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+header h1 {
+  font-size: 1.4rem;
+  color: #1a73e8;
+}
+
+.user-status {
+  font-size: 0.8rem;
+  padding: 4px 10px;
+  border-radius: 12px;
+  font-weight: 600;
+}
+
+.user-status.free {
+  background: #e8eaed;
+  color: #666;
+}
+
+.user-status.pro {
+  background: #fef3cd;
+  color: #856404;
+}
+
+.card {
+  background: #fff;
+  border-radius: 10px;
+  padding: 20px;
+  margin-bottom: 16px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+}
+
+.card h2 {
+  font-size: 1rem;
+  margin-bottom: 14px;
+  color: #444;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.form-row {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.form-group {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.form-group label {
+  font-size: 0.8rem;
+  color: #666;
+  margin-bottom: 4px;
+}
+
+.form-group input,
+.form-group select {
+  padding: 8px 10px;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.form-group input:focus,
+.form-group select:focus {
+  border-color: #1a73e8;
+}
+
+.btn {
+  padding: 8px 18px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  font-weight: 500;
+  transition: opacity 0.2s;
+}
+
+.btn:hover { opacity: 0.85; }
+
+.btn-primary {
+  background: #1a73e8;
+  color: #fff;
+  width: 100%;
+  padding: 10px;
+}
+
+.btn-small {
+  padding: 4px 12px;
+  font-size: 0.8rem;
+  background: #e8eaed;
+  color: #333;
+}
+
+.btn-small.active {
+  background: #1a73e8;
+  color: #fff;
+}
+
+.btn-danger {
+  background: none;
+  color: #d93025;
+  padding: 2px 8px;
+  font-size: 0.8rem;
+}
+
+.error-msg {
+  color: #d93025;
+  font-size: 0.85rem;
+  margin-top: 8px;
+  min-height: 1.2em;
+}
+
+.month-selector {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+  justify-content: center;
+}
+
+.month-selector span {
+  font-weight: 600;
+  min-width: 100px;
+  text-align: center;
+}
+
+.total-display {
+  text-align: center;
+  padding: 12px 0;
+}
+
+.total-label {
+  font-size: 0.9rem;
+  color: #666;
+}
+
+.total-amount {
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: #1a73e8;
+  display: block;
+  margin-top: 4px;
+}
+
+.category-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.category-tag {
+  background: #f0f4ff;
+  padding: 4px 10px;
+  border-radius: 14px;
+  font-size: 0.8rem;
+  color: #444;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+
+thead th {
+  text-align: left;
+  padding: 8px 6px;
+  border-bottom: 2px solid #eee;
+  color: #666;
+  font-weight: 600;
+}
+
+tbody td {
+  padding: 8px 6px;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+tbody tr:hover {
+  background: #fafafa;
+}
+
+.empty-msg {
+  text-align: center;
+  color: #999;
+  padding: 20px;
+  font-size: 0.9rem;
+}
+
+.expense-count {
+  text-align: right;
+  font-size: 0.75rem;
+  color: #999;
+  margin-top: 8px;
+}
+
+.upgrade-card {
+  text-align: center;
+  border: 2px dashed #ffc107;
+}
+
+.upgrade-card h3 {
+  color: #856404;
+  margin-bottom: 8px;
+}
+
+.upgrade-card p {
+  font-size: 0.85rem;
+  color: #666;
+  margin-bottom: 14px;
+}
+
+.btn-upgrade {
+  background: #ffc107;
+  color: #333;
+  font-weight: 700;
+  padding: 10px 30px;
+  font-size: 1rem;
+}
+
+.pro-status {
+  color: #28a745;
+  font-weight: 600;
+}
+
+.chart-tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.chart-container {
+  position: relative;
+  width: 100%;
+  max-height: 300px;
+}
+
+@media (max-width: 500px) {
+  .form-row {
+    flex-direction: column;
+    gap: 8px;
+  }
+  .container {
+    padding: 10px;
+  }
+  table {
+    font-size: 0.78rem;
+  }
+}

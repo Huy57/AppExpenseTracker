@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Expense Tracker</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Expense Tracker</h1>
+      <div id="user-status" class="user-status"></div>
+    </header>
+
+    <!-- SECTION 1: Form them chi tieu -->
+    <section class="card">
+      <h2>Them chi tieu</h2>
+      <form id="expense-form">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="amount">So tien (VND) *</label>
+            <input type="number" id="amount" min="1" step="1000" required placeholder="VD: 50000">
+          </div>
+          <div class="form-group">
+            <label for="category">Danh muc *</label>
+            <select id="category" required>
+              <option value="">-- Chon --</option>
+              <option value="Ăn uống">An uong</option>
+              <option value="Di chuyển">Di chuyen</option>
+              <option value="Mua sắm">Mua sam</option>
+              <option value="Hóa đơn">Hoa don</option>
+              <option value="Khác">Khac</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="note">Ghi chu</label>
+            <input type="text" id="note" placeholder="VD: Ca phe sang">
+          </div>
+          <div class="form-group">
+            <label for="date">Ngay</label>
+            <input type="date" id="date">
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary">Them</button>
+        <div id="form-error" class="error-msg"></div>
+      </form>
+    </section>
+
+    <!-- SECTION 2: Tong chi thang -->
+    <section class="card">
+      <h2>Tong chi thang</h2>
+      <div class="month-selector">
+        <button id="prev-month" class="btn btn-small">&lt;</button>
+        <span id="current-month-label"></span>
+        <button id="next-month" class="btn btn-small">&gt;</button>
+      </div>
+      <div class="total-display">
+        <span class="total-label">Tong:</span>
+        <span id="total-amount" class="total-amount">0 VND</span>
+      </div>
+      <div id="category-summary" class="category-summary"></div>
+    </section>
+
+    <!-- SECTION 3: Bieu do (PRO) -->
+    <section id="chart-section" class="card" style="display:none;">
+      <h2>Thong ke (PRO)</h2>
+      <div class="chart-tabs">
+        <button class="btn btn-small active" data-chart="category">Theo danh muc</button>
+        <button class="btn btn-small" data-chart="monthly">Theo thang</button>
+      </div>
+      <div class="chart-container">
+        <canvas id="expense-chart"></canvas>
+      </div>
+    </section>
+
+    <!-- SECTION 4: Danh sach chi tieu -->
+    <section class="card">
+      <h2>
+        Danh sach chi tieu
+        <button id="export-btn" class="btn btn-small" style="display:none;">Xuat CSV</button>
+      </h2>
+      <div id="expense-list">
+        <table>
+          <thead>
+            <tr>
+              <th>Ngay</th>
+              <th>So tien</th>
+              <th>Danh muc</th>
+              <th>Ghi chu</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="expense-tbody"></tbody>
+        </table>
+        <div id="no-expenses" class="empty-msg">Chua co giao dich nao.</div>
+      </div>
+      <div id="expense-count" class="expense-count"></div>
+    </section>
+
+    <!-- SECTION 5: PRO Upgrade -->
+    <section id="upgrade-section" class="card upgrade-card">
+      <!-- Dynamic content -->
+    </section>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
